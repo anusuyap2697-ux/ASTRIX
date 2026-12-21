@@ -9,3 +9,11 @@
 [hidden]{display:none!important}.desk{padding-block:4rem;border-top:1px solid var(--line)}.deskstate{background:#edf4ff;color:#173d81;border-radius:10px;padding:.7rem .9rem;min-height:2.9rem;margin:1rem 0}.desk textarea,.desk input{font:inherit;color:var(--ink);width:100%;display:block;padding:.65rem .75rem;border-radius:8px;background:white;border:1px solid #8ba1c2;margin:.35rem 0 1rem;resize:vertical}.desk-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.desk-tabs button[aria-pressed=true]{background:#154bbf;color:white}.desk-tabs button{background:#edf4ff;color:var(--blue)}.casecard{border:1px solid var(--line);border-radius:10px;padding:.8rem;margin:.75rem 0;overflow-wrap:anywhere}.casecard summary{cursor:pointer;font-weight:750}.casecard p{margin:.55rem 0;color:var(--muted)}.casecard ol{padding-left:1.4rem}.casecard li{margin:.35rem 0}.caseform{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.8rem}.caseform label{font-weight:700}.case-actions{display:flex;flex-wrap:wrap;gap:.5rem}.demojump{display:inline-block;padding:.65rem .8rem;border-radius:10px;font-weight:700;border:1px solid var(--line)}
 .authstep{background:#f3f8ff;border-color:#b8cef1}.step-link{display:inline-block;color:#154bbf;text-decoration:underline;text-underline-offset:.15em;font-weight:700;margin-top:.35rem}.deskstate{overflow-wrap:anywhere}
 .live-art{padding:1.5rem}.livecard{width:min(100%,370px);padding:1.3rem;background:#fff;border:1px solid #d5e3fb;border-radius:18px;box-shadow:0 18px 48px #34599b2a}.livecard ol{margin:.6rem 0 0;padding-left:1.4rem}.livecard li{padding:.28rem 0 .62rem .25rem}.livecard li::marker{color:#154bbf;font-weight:800}.livecard b,.livecard span{display:block}.livecard span{color:var(--muted);font-size:.93rem}
+
+/* Native details keep the support guide usable without JavaScript. */
+.faq-list{display:grid;gap:.75rem;max-width:54rem}
+.faq-item{border:1px solid #d8e3f5;border-radius:.9rem;background:#fff;padding:0 1rem}
+.faq-item summary{cursor:pointer;font-weight:700;padding:.85rem 0}
+.faq-item summary span{display:block;font-weight:500;color:#405473;margin:.35rem 0 0 1.05rem}
+.faq-item p{color:#405473;margin:0 0 .9rem 1.05rem}
+.faq-item summary:focus-visible{outline:2px solid #224ccb;outline-offset:3px}

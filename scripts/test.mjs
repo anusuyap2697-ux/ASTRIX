@@ -68,5 +68,41 @@ for (const [i, [message,category,priority,language,frustrated]] of triageExample
  assert(ticket.history[1].message.includes('Triage: '+language+' ·'),message);
  assert.equal(ticket.history[1].message.includes('Frustration indicated'),Boolean(frustrated),message);
 }
+const faqRequests = [
+ ['How do I check my ticket status?', 'current status and staff updates', 'KB-01'],
+ ['என் டிக்கெட் எண் எங்கே?', 'குறிப்பு எண்', 'KB-02'],
+ ['complaint epdi submit panrathu', 'Submit request', 'KB-03'],
+ ['புகாரில் என்ன விவரங்கள் சேர்க்க வேண்டும்?', 'என்ன நடந்தது', 'KB-04'],
+ ['Can I submit a complaint in Tamil?', 'Tanglish', 'KB-05'],
+ ['What does “In review” mean?', 'has started reviewing', 'KB-06'],
+ ['Verified & resolved என்றால் என்ன?', 'சரிபார்ப்புக் குறிப்பைப்', 'KB-07'],
+ ['Will I get an SMS update?', 'does not send SMS', 'KB-08'],
+ ['faq answer illa na enna', 'opens a ticket', 'KB-09'],
+ ['Does SEVA AI send reports to the municipality?', 'not directly to a municipality', 'KB-10'],
+];
+const page = (await call('/'))[1];
+assert.match(page, /href="#faq"/);
+assert.equal((page.match(/<details class="faq-item"/g)||[]).length,10);
+assert.match(page, /<span lang="ta">/);
+assert.match(page, /Verified &amp; resolved/);
+for (const [i, [message, responseText, id]] of faqRequests.entries()) {
+ const [status,result]=await call('/api/cases',b,{message,requestKey:'faq-expansion-'+String(i).padStart(3,'0')});
+ assert.equal(status,201,message);
+ assert.equal(result.case.status,'Answered',message);
+ assert(result.case.history.at(-1).message.includes('Help guide '+id+' ·'),message);
+ assert(result.case.history.at(-1).message.includes(responseText),message);
+ assert(!result.case.history.some(e=>e.message.includes('Ticket opened')),message);
+}
+for (const [i,[message,reference]] of [
+ ['How do I submit a complaint? There is an exposed wire near my school.',''],
+ ['Can I submit a complaint in Tamil?','Ward 9 — power pole'],
+ ['புகார் எப்படி சமர்ப்பிப்பது? குடிநீர் வரவில்லை',''],
+ ['How do I report a pothole on Gandhi Street?',''],
+].entries()) {
+ const [,result]=await call('/api/cases',b,{message,reference,requestKey:'faq-escalation-'+String(i).padStart(3,'0')});
+ assert.equal(result.case.status,'Open',message);
+ assert(result.case.history.at(-1).message.includes('Ticket opened'));
+}
+console.log('PASS: all 10 FAQ topics, bilingual markup, and specific complaints still escalated.');
 console.log('PASS: '+triageExamples.length+' multilingual NLP examples through complaint submission.');
 console.log('PASS: private session, unauthorized and cross-origin rejection, customer isolation, FAQ retrieval, durable ticket, idempotency, staff review, version check, evidence-required closure, customer history.');

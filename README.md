@@ -31,3 +31,7 @@ Enable **Google** in a new dedicated Firebase project, add a Web App and authori
 The Firebase connector is wired in code but not active until real project configuration is received and tested. **Supabase Auth is not required.** The optional Supabase FAQ vector search is off by default; the review can use the built-in approved answers. Only enable it after reviewing the SQL in supabase/ and seeding an approved FAQ set via scripts/seed-approved-faq.mjs. API keys are configured only in server settings. No submitted complaint or reference is sent to the embedding service.
 
 For Vercel hosting, see [Vercel deployment](DEPLOYMENT.md#vercel-deployment-same-workflow-separately-configured-data).
+
+### Built-in support guide
+
+The **FAQs** section has 10 English/Tamil entries built from the same curated catalog Agent 2 uses. The desk recognizes supported English, Tamil and Tanglish versions of common questions. Only complete matched questions with no location/reference get an instant answer; a specific report, a mixed question/report, or an unknown question opens a staff ticket. The extra topics do not need an external model or vector database.

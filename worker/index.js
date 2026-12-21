@@ -12,15 +12,10 @@ function identity(req,env){
  const staffEmails=(env.SITES_STAFF_EMAILS||'').split(',').map(x=>x.trim().toLowerCase());
  return {id,staff:Boolean(email)&&staffEmails.includes(email)};
 }
-const kb=[
- {id:'KB-01',title:'Track your complaint',q:/^(?:how (?:do|can) i|how to|where (?:can|do) i)\s+(?:track|check|see)\s+(?:my |the )?(?:complaint|report|ticket)(?: status)?\s*[?.!]?$/iu, a:'Sign in to SEVA AI, open My requests and select the ticket to view its current status and staff updates.'},
- {id:'KB-02',title:'Find your complaint reference',q:/^(?:where (?:do|can) i find|how (?:do|can) i find|where is|how to find)\s+(?:my |the )?(?:complaint|report|ticket) (?:number|id|reference)\s*[?.!]?$/iu,a:'The complaint reference is shown after you submit a report and at the top of its case history in My requests.'},
-];
 async function classify(message,reference,at,env){
- const clean=message.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
  const {category,priority,language,tone}=analyzeComplaint(message);
- const local=reference?undefined:kb.find(a=>a.q.test(clean));
- const articles=local&&vectorReady(env)?await retrieveApprovedFaq(env,local.id):local;
+ const local=reference?null:matchFaq(message);
+ const articles=local?.vector&&vectorReady(env)?await retrieveApprovedFaq(env,local.id):local;
  const events=[event('Request received.',at),event('Agent 1 · Triage: '+language+' · '+category+' · '+priority+' priority · '+tone+'.',at)];
  if(articles){events.push(event('Agent 2 · Help guide '+articles.id+' · '+articles.title+': '+articles.a,at));return {category,priority,status:'Answered',events};}
  events.push(event('Agent 2 · No approved direct answer found.',at),event('Agent 3 · Ticket opened for supervisor review.',at));
