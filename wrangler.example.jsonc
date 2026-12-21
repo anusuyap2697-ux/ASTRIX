@@ -1,0 +1,21 @@
+{
+  "name": "seva-ai-astrix",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "AUTH_PROVIDER": "firebase",
+    "FIREBASE_PROJECT_ID": "REPLACE_WITH_WEB_CONFIG_PROJECT_ID",
+    "FIREBASE_APP_ID": "REPLACE_WITH_WEB_CONFIG_APP_ID",
+    "FIREBASE_WEB_API_KEY": "REPLACE_WITH_WEB_CONFIG_API_KEY",
+    "FIREBASE_STAFF_UIDS": "",
+    "KNOWLEDGE_PROVIDER": "built-in"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seva-ai",
+      "database_id": "REPLACE_WITH_DEDICATED_D1_DATABASE_ID",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}
