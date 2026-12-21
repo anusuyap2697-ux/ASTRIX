@@ -4,13 +4,13 @@ This package is the ASTRIX main snapshot supplied by the owner, with the SEVA AI
 
 ## Build and test
 
-Run from the repository root with Node.js 22+:
+Run from the repository root with Node.js 24:
 
     npm run build
     npm test
     node scripts/test-providers.mjs
 
-No npm application dependencies are needed. The deployable Worker is dist/server/index.js. A static-only host cannot run the authenticated API or store cases.
+The Cloudflare Worker has no runtime npm dependencies. The deployable Worker is dist/server/index.js. A static-only host cannot run the authenticated API or store cases.
 
 ## Configure the existing host before deployment
 
@@ -27,3 +27,13 @@ For a dedicated Cloudflare Workers deployment, copy wrangler.example.jsonc to wr
 ## Status and rollback
 
 The private preview and the intended ASTRIX deployment are separate. This archive does not migrate existing tickets. Back up and reconcile records before changing an existing live database or switching from site identities to Firebase UIDs. A deployment should be rolled back through the existing host, preserving the database. There is no demo mode or simulated complaint button in the application.
+
+## Vercel deployment (same workflow, separately configured data)
+
+The Vercel Express entry point in `src/index.js` serves the same site and API from a single origin. It uses Firebase Google authentication and will not trust private Sites identity headers. A fresh Vercel deployment never reads or migrates the private ChatGPT Site's database. Keep the existing site and records in place until any data migration is explicitly planned and verified.
+
+1. Confirm that the local checkout is linked to the intended SEVA AI project, not an unrelated project. Configure Node.js 24 and the Express preset (the repo includes `vercel.json`). Run `npm ci`, `npm run build`, `npm test`, `node scripts/test-providers.mjs`, and `npm run test:vercel`.
+2. In an account you control, create a **dedicated Cloudflare D1 database** for the Vercel environment and apply the SQL from `drizzle/0000_helpdesk.sql` once to the empty database. Use separate preview and production databases when testing or creating synthetic tickets. Do not use a generic Cloudflare account token: create an account-scoped D1 Write API token with no unrelated privileges, ideally for a dedicated account if other D1 databases exist. Cloudflare D1 credentials are not Supabase keys.
+3. Set the server environment variables in **Vercel → SEVA AI → Settings → Environment Variables**. Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, and `CLOUDFLARE_D1_API_TOKEN`. Set `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_WEB_API_KEY`, and the approved reviewer's UID in `FIREBASE_STAFF_UIDS`. Never add a Firebase private key, a token in Git, or a browser-exposed `NEXT_PUBLIC_` prefix for credentials. Leave `KNOWLEDGE_PROVIDER` unset or `built-in` initially.
+4. Add the actual preview hostname to Firebase Authentication → Settings → Authorized domains. Deploy a preview first with `npx vercel deploy` from the verified linked directory. Verify Google sign-in, isolated citizen access, staff review and resolution using a synthetic ticket, then confirm the citizen sees the updated timeline. `/api/health` checks configuration presence, not actual D1 connectivity. The automated tests use simulated Firebase and D1 API responses, not production credentials.
+5. Promote only after the production database configuration and Firebase authorized domain are set and deployment is approved. Verify the production alias and preserve both the older deployment and its records.
