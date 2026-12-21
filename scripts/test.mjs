@@ -41,4 +41,32 @@ assert.match((await call('/api/cases',a))[1].cases[0].history.at(-1).message,/St
 assert.equal((await call('/api/cases',a,{message:'How can I track my complaint?',requestKey:'faq-demo-1043'}))[1].case.status,'Answered');
 assert.equal((await call('/api/cases',a,{message:'How can I track my complaint? Also the streetlight is broken.',requestKey:'faq-demo-1044'}))[1].case.status,'Open');
 assert.equal((await call('/api/cases?view=staff',owner))[1].cases.length,2);
+const triageExamples = [
+ ['தெருவிளக்கில் தீப்பொறி வருகிறது', 'Streetlight', 'High', 'Tamil'],
+ ['குடிநீர் மூன்று நாளாக வரவில்லை', 'Water', 'Medium', 'Tamil'],
+ ['குப்பை எடுக்கவில்லை, ரொம்ப எரிச்சல்', 'Waste', 'Medium', 'Tamil', true],
+ ['சாலையில் பள்ளம் இருக்கு', 'Road', 'Medium', 'Tamil'],
+ ['8th ward la theru light eriyala', 'Streetlight', 'Medium', 'Tanglish'],
+ ['Thanni varala, romba kastam', 'Water', 'Medium', 'Tanglish'],
+ ['Road-la pallam irukku', 'Road', 'Medium', 'Tanglish'],
+ ['Ward 6: சாலையில் pothole இருக்கு', 'Road', 'Medium', 'Tamil + English'],
+ ['The pothole is near a water tank; no flooding or danger.', 'Road', 'Medium','English or other'],
+ ['There is no flooding, but a live wire is sparking.', 'General', 'High','English or other'],
+ ['The garbage was not collected. I am not angry.', 'Waste', 'Medium','English or other'],
+ ['The street light is broken. I am fed up.', 'Streetlight', 'Medium','English or other', true],
+ ['There is a public notice board issue, not urgent.', 'General', 'Normal','English or other'],
+ ['தெரு விளக்கு எரியல; ஆபத்து இல்லை', 'Streetlight', 'Medium', 'Tamil'],
+ ['The ＳＴＲＥＥＴ light is not working.', 'Streetlight', 'Medium', 'English or other'],
+];
+for (const [i, [message,category,priority,language,frustrated]] of triageExamples.entries()) {
+ const [status, result]=await call('/api/cases',a,{message,requestKey:'triage-test-'+String(i).padStart(3,'0')});
+ assert.equal(status,201,message);
+ const ticket=result.case;
+ assert.equal(ticket.status,'Open',message);
+ assert.equal(ticket.category,category,message);
+ assert.equal(ticket.priority,priority,message);
+ assert(ticket.history[1].message.includes('Triage: '+language+' ·'),message);
+ assert.equal(ticket.history[1].message.includes('Frustration indicated'),Boolean(frustrated),message);
+}
+console.log('PASS: '+triageExamples.length+' multilingual NLP examples through complaint submission.');
 console.log('PASS: private session, unauthorized and cross-origin rejection, customer isolation, FAQ retrieval, durable ticket, idempotency, staff review, version check, evidence-required closure, customer history.');

@@ -6,7 +6,7 @@ Citizen complaint tracking and supervisor review for ASTRIX. The live flow is si
 
 ## Review path
 
-1. **Citizen:** sign in → enter a report → submit. Agent 1 classifies category, language, urgency and a rule-based tone signal.
+1. **Citizen:** sign in → enter a report → submit. Agent 1 uses local NLP to classify category, urgency and a cautious tone signal in English, Tamil, Tanglish and Tamil–English mixed reports. It uses Unicode tokenization and weighted phrases, not an LLM. Negation is considered for common urgent and frustration phrases; unfamiliar wording can still reach staff as a General ticket.
 2. **FAQ branch:** ask “How can I track my complaint?” Agent 2 shows the approved answer. No field ticket is opened.
 3. **Complaint branch:** Agent 3 creates a persistent reference. The Supervisor queue shows category, priority and case history.
 4. **Supervisor:** open the case → enter a note → **Start review**. Leave it open if unverified. Enter the repair evidence and choose **Verify & close** only after verification.

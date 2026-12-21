@@ -64,6 +64,12 @@ try {
   assert.equal((await call(path,'staff',{action:'review',note:'Review was started.',version:1})).status,200);
   assert.equal((await call(path,'staff',{action:'resolve',note:'Reported fix verified.',version:2})).status,200);
   assert.equal((await call('/api/cases','citizen').then(r => r.json())).cases[0].status,'Verified & resolved');
+  const mixed = await call('/api/cases','citizen',{message:'Ward 6: தெரு விளக்கில் தீப்பொறி வருகிறது',requestKey:'vercel-fixture-2'});
+  assert.equal(mixed.status,201);
+  const classified = (await mixed.json()).case;
+  assert.equal(classified.category,'Streetlight');
+  assert.equal(classified.priority,'High');
+  assert.match(classified.history[1].message,/Tamil \+ English/);
   assert.equal(d1Http({}),undefined);
   const failed = d1Http(sample, async () => Response.json({success:true,result:[{success:false}]}));
   await assert.rejects(failed.prepare('SELECT 1').all(),/Ticket database unavailable/);

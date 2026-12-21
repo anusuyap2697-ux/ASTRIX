@@ -12,22 +12,13 @@ function identity(req,env){
  const staffEmails=(env.SITES_STAFF_EMAILS||'').split(',').map(x=>x.trim().toLowerCase());
  return {id,staff:Boolean(email)&&staffEmails.includes(email)};
 }
-const topics=[
- ['Streetlight',/\b(street\s?lights?|streetlamp|lamp post)\b|தெரு\s?விளக்கு/u],
- ['Water',/\b(water|pipe|leak|sewage|drain|flooding)\b|குடிநீர்|தண்ணீர்|கழிவுநீர்/u],
- ['Waste',/\b(garbage|waste|rubbish|bin|trash|sanitation)\b|குப்பை/u],
- ['Road',/\b(roads?|pothole|footpath|pavement)\b|சாலை|பள்ளம்/u],
-];
 const kb=[
  {id:'KB-01',title:'Track your complaint',q:/^(?:how (?:do|can) i|how to|where (?:can|do) i)\s+(?:track|check|see)\s+(?:my |the )?(?:complaint|report|ticket)(?: status)?\s*[?.!]?$/iu, a:'Sign in to SEVA AI, open My requests and select the ticket to view its current status and staff updates.'},
  {id:'KB-02',title:'Find your complaint reference',q:/^(?:where (?:do|can) i find|how (?:do|can) i find|where is|how to find)\s+(?:my |the )?(?:complaint|report|ticket) (?:number|id|reference)\s*[?.!]?$/iu,a:'The complaint reference is shown after you submit a report and at the top of its case history in My requests.'},
 ];
 async function classify(message,reference,at,env){
  const clean=message.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
- const category=topics.find(([,pattern])=>pattern.test(clean))?.[0]||'General';
- const priority=/\b(danger|sparks|exposed wire|flooding|major leak|urgent)\b|அவசரம்|ஆபத்து/u.test(clean)?'High':category!=='General'||/\b(broken|damaged|blocked|outage)\b|சேதம்/u.test(clean)?'Medium':'Normal';
- const language=/[\u0B80-\u0BFF]/u.test(clean)?'Tamil':/\b(irukku|illa|velai|romba|enna|varala|pannunga)\b/u.test(clean)?'Tanglish':'English or other';
- const tone=/\b(frustrated|angry|fed up|again and again)\b|எரிச்சல்|கோபம்/u.test(clean)?'Frustration indicated':'No strong tone signal';
+ const {category,priority,language,tone}=analyzeComplaint(message);
  const local=reference?undefined:kb.find(a=>a.q.test(clean));
  const articles=local&&vectorReady(env)?await retrieveApprovedFaq(env,local.id):local;
  const events=[event('Request received.',at),event('Agent 1 · Triage: '+language+' · '+category+' · '+priority+' priority · '+tone+'.',at)];
